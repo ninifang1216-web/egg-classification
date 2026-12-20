@@ -12,10 +12,10 @@ from egg_vision import extract_features
 MODEL_PATH = Path(__file__).resolve().parent / "models" / "RandomForest.joblib"
 FEATURES = ("si", "circularity", "solidity", "symmetry")
 LABELS = {
-    "normal": "正常",
-    "elongated": "細長",
-    "round": "偏圓",
-    "deformed": "畸形",
+    "normal": "normal",
+    "elongated": "elongated",
+    "round": "round",
+    "deformed": "deformed",
 }
 LOGGER = logging.getLogger(__name__)
 
@@ -28,12 +28,12 @@ def load_model():
 def main():
     st.set_page_config(page_title="雞蛋形狀分類")
     st.title("雞蛋形狀分類")
-    photo = st.file_uploader("上傳一張雞蛋照片", type=["jpg", "jpeg", "png"])
-    if not st.button("開始分類", disabled=photo is None):
+    photo = st.file_uploader("upload an egg image", type=["jpg", "jpeg", "png"])
+    if not st.button("Start", disabled=photo is None):
         return
 
     try:
-        with st.spinner("正在分析照片…"):
+        with st.spinner("Analyzing photo..."):
             with TemporaryDirectory() as folder:
                 suffix = Path(photo.name).suffix.lower()
                 path = Path(folder) / f"egg{suffix}"
@@ -41,7 +41,7 @@ def main():
                 features = extract_features(str(path))
 
             if features is None:
-                st.error("無法辨識雞蛋輪廓。請換一張雞蛋清楚、完整入鏡的照片。")
+                st.error("Unable to detect egg outline. Please try another photo with the egg clearly and fully in frame.。")
                 return
 
             model = load_model()
@@ -50,14 +50,14 @@ def main():
             probabilities = model.predict_proba(values)[0]
     except Exception:
         LOGGER.exception("Egg prediction failed")
-        st.error("分類時發生錯誤。請稍後再試，或請管理者查看執行記錄。")
+        st.error("An error occurred during classification. Please try again later, or ask an administrator to check the logs.")
         return
 
-    st.success(f"預測結果：{LABELS.get(prediction, prediction)}")
+    st.success(f"Prediction Result：{LABELS.get(prediction, prediction)}")
     if features.get("flag"):
-        st.warning("辨識到的輪廓佔了大部分照片。換一張背景更清楚的照片可再確認結果。")
+        st.warning("The detected outline covers most of the photo. Try a photo with a clearer background to confirm the result.")
 
-    st.subheader("各類別的預測機率")
+    st.subheader("Predicted Probabilities by Class")
     for label, probability in zip(model.classes_, probabilities):
         st.write(f"{LABELS.get(label, label)}：{probability:.1%}")
 
