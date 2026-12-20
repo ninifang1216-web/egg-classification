@@ -26,8 +26,8 @@ def load_model():
 
 
 def main():
-    st.set_page_config(page_title="雞蛋形狀分類")
-    st.title("雞蛋形狀分類")
+    st.set_page_config(page_title="Egg Shape Classification")
+    st.title("Egg Shape Classification")
     photo = st.file_uploader("upload an egg image", type=["jpg", "jpeg", "png"])
     if not st.button("Start", disabled=photo is None):
         return
