@@ -1,0 +1,10 @@
+# In Streamlit Community Cloud, select Python 3.11 in Advanced settings.
+streamlit==1.58.0
+joblib>=1.1.1,<2
+numpy==1.26.4
+scipy==1.13.1
+scikit-learn==1.1.3
+opencv-python-headless==4.11.0.86
+Pillow
+rembg[cpu]==2.0.67
+onnxruntime==1.22.1
